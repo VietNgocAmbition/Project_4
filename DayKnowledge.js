@@ -1,154 +1,236 @@
-// =================================================
-// PHẦN 1: BIẾN & KIỂU DỮ LIỆU (VARIABLES & DATA TYPES)
-// =================================================
+// =====================================
+// GHI CHÚ TỔNG HỢP KIẾN THỨC JAVASCRIPT
+// LẤY TỪ PROJECT ĐĂNG KÝ / ĐĂNG NHẬP
+// =====================================
 
-// 1. Khai báo biến: let vs const
-// - const: Dùng cho cái gì KHÔNG thay đổi (hoặc tham chiếu đến object/DOM element).
-// - let: Dùng cho cái gì SẼ thay đổi giá trị.
-const PI = 3.14;
-let userName = "Nguyen Van A";
 
-// 2. Toán tử 3 ngôi (Ternary Operator) - Viết tắt của if-else
-// Cú pháp: Điều_kiện ? Giá_trị_nếu_đúng : Giá_trị_nếu_sai;
-// Trong code của bạn: Kiểm tra LocalStorage có dữ liệu không? Có thì lấy, không thì tạo mảng rỗng.
-let storeData = localStorage.getItem("users");
-let users = storeData ? JSON.parse(storeData) : [];
+// 1. LOCALSTORAGE
+// ------------------------------
 
-// 3. Template Literals (Chuỗi dùng dấu huyền ` )
-// Giúp viết chuỗi nhiều dòng hoặc chèn HTML dễ dàng (như đoạn icon con mắt trong code bạn).
-let icon = `
-  <svg width="24"> ... </svg>
-`;
+// Lấy dữ liệu từ localStorage:
+let usersFromStorage = localStorage.getItem("users");
 
-// =================================================
-// PHẦN 2: ĐỐI TƯỢNG & MẢNG (OBJECTS & ARRAYS)
-// =================================================
+// Nếu có dữ liệu thì parse JSON -> mảng JS, nếu không thì []:
+let users =
+  localStorage.getItem("users") 
+    ? JSON.parse(localStorage.getItem("users")) 
+    : [];
 
-// 1. Object (Đối tượng): Mô tả 1 thực thể (ví dụ: 1 user)
+// Lưu dữ liệu xuống localStorage (mảng -> JSON):
+localStorage.setItem("users", JSON.stringify(users));
+
+
+// 2. MẢNG (ARRAY) CƠ BẢN
+// ------------------------------
+
+// Khởi tạo mảng rỗng:
+let arr = [];
+
+// Thêm phần tử vào mảng:
+arr.push("Ngoc");
+
+// Tìm một phần tử trong mảng (trả về object đầu tiên thỏa điều kiện):
+let user = users.find((u) => u.email === "test@example.com");
+
+
+// 3. OBJECT CƠ BẢN
+// ------------------------------
+
+// Tạo 1 object user:
 let newUser = {
-    id: 12345,             // Key: Value
-    firstname: "Huy",
-    email: "huy@gmail.com"
+  id: 1,
+  firstname: "Ngoc",
+  email: "test@example.com",
+  password: "12345678",
 };
-// Lấy dữ liệu: newUser.email
 
-// 2. Array (Mảng): Danh sách chứa nhiều phần tử
-let errors = []; // Mảng rỗng để chứa lỗi
-let listUsers = [newUser, { id: 2, firstname: "B" }];
+// Truy cập thuộc tính:
+console.log(newUser.email); // "test@example.com"
 
-// =================================================
-// PHẦN 3: HÀM (FUNCTIONS)
-// =================================================
 
-// 1. Hàm truyền thống (Function Declaration)
+// 4. HÀM (FUNCTION)
+// ------------------------------
+
+// Khai báo hàm:
+function sayHello(name) {
+  console.log("Hello " + name);
+}
+
+// Gọi hàm:
+sayHello("Ngoc");
+
+// Hàm trả về giá trị:
 function generateId() {
-    return new Date().getTime(); // Lấy thời gian hiện tại (mili giây) làm ID duy nhất
+  return new Date().getTime(); // số mili giây hiện tại
+}
+let id = generateId();
+
+
+// 5. IF / ELSE IF / ELSE
+// ------------------------------
+
+let password = "12345678";
+
+if (!password) {
+  console.log("Password is empty");
+} else if (password.length < 8) {
+  console.log("Password too short");
+} else {
+  console.log("Password OK");
 }
 
-// 2. Hàm mũi tên (Arrow Function) - Cú pháp gọn (ES6)
-// Thường dùng trong các callback của sự kiện hoặc xử lý mảng.
-const showMessage = () => {
-    alert("Hello!");
-};
 
-// =================================================
-// PHẦN 4: LOGIC & ĐIỀU KIỆN (CONTROL FLOW)
-// =================================================
+// 6. TOÁN TỬ 3 NGÔI (TERNARY OPERATOR)
+// ------------------------------
 
-// 1. Truthy & Falsy (Rất quan trọng)
-// Các giá trị sau mặc định là FALSE trong if: false, 0, "" (chuỗi rỗng), null, undefined.
-let inputEmail = "";
-if (!inputEmail) { // Dấu ! là phủ định. "Không có email" => True
-    console.log("Lỗi: Chưa nhập email");
-}
+// Cú pháp: điều_kiện ? giá_trị_đúng : giá_trị_sai;
+let isLoggedIn = true;
+let message = isLoggedIn ? "Welcome back" : "Please login";
 
-// 2. So sánh
-// === : So sánh bằng tuyệt đối (Cả giá trị và kiểu dữ liệu) -> NÊN DÙNG
-// !== : Khác nhau tuyệt đối
-// &&  : Và (Cả 2 vế phải đúng)
-// ||  : Hoặc (1 trong 2 vế đúng là được)
 
-// Ví dụ check login:
-// if (user.email === inputEmail && user.password === inputPass) { ... }
+// 7. DATE & TIME
+// ------------------------------
 
-// =================================================
-// PHẦN 5: PHƯƠNG THỨC MẢNG (ARRAY METHODS)
-// =================================================
+// Lấy thời gian hiện tại (mili giây):
+let timestamp = new Date().getTime();
 
-// 1. .push(): Thêm vào cuối mảng (Dùng khi đăng ký user mới)
-listUsers.push(newUser);
 
-// 2. .find(): Tìm kiếm (Dùng khi check Login hoặc check trùng Email)
-// Trả về phần tử đầu tiên tìm thấy, nếu không thấy trả về undefined.
-let foundUser = listUsers.find((u) => u.email === "huy@gmail.com");
-if (foundUser) { /* Đã tồn tại/Đăng nhập thành công */ }
+// 8. DOM CƠ BẢN (LÀM VIỆC VỚI HTML)
+// ------------------------------
 
-// 3. .forEach(): Duyệt qua từng cái (Dùng để xóa class lỗi ở nhiều ô input)
+// Lấy phần tử theo id:
+let firstnameInput = document.getElementById("firstname");
+
+// Lấy nhiều phần tử (NodeList):
 let allInputs = document.querySelectorAll("input");
-allInputs.forEach((item) => {
-    item.classList.remove("incorrect");
+
+// Lấy phần tử theo class hoặc selector:
+let errorBox = document.querySelector("#error");
+
+
+// 9. LẤY GIÁ TRỊ INPUT
+// ------------------------------
+
+let emailInput = document.getElementById("email");
+let emailValue = emailInput.value; // giá trị người dùng nhập
+
+
+// 10. EVENT LISTENER (BẮT SỰ KIỆN)
+// ------------------------------
+
+// Bắt sự kiện submit form:
+let formSignup = document.getElementById("form");
+formSignup.addEventListener("submit", function (event) {
+  event.preventDefault(); // chặn reload trang
+  console.log("Form submit");
 });
 
-// 4. .join(): Nối mảng thành chuỗi (Dùng để hiển thị danh sách lỗi)
-// errors.join(" ") -> "Lỗi 1. Lỗi 2."
+// Bắt sự kiện input (khi gõ vào ô input):
+allInputs.forEach((input) => {
+  input.addEventListener("input", () => {
+    console.log("User is typing");
+  });
+});
 
-// =================================================
-// PHẦN 6: DOM & GIAO DIỆN (DOM MANIPULATION)
-// =================================================
+// Bắt sự kiện click (ví dụ icon con mắt show/hide password):
+let eye = document.getElementById("eye");
+let loginPasswordInput = document.getElementById("login_password");
 
-// 1. Chọn phần tử
-// document.getElementById("id_nao_do");
-// document.querySelectorAll(".class_nao_do");
-
-// 2. Lấy và Gán giá trị
-// let val = inputElement.value; // Lấy những gì user gõ
-// errorDiv.innerHTML = "Nội dung lỗi"; // Gán nội dung HTML vào thẻ div
-
-// 3. ClassList (Thêm/Xóa class CSS động)
-// element.classList.add("incorrect");  // Thêm viền đỏ
-// element.classList.remove("incorrect"); // Xóa viền đỏ
-
-// 4. DOM Traversal (Di chuyển giữa các thẻ)
-// input.parentElement; // Từ thẻ input nhảy ra thẻ cha (div bao ngoài) để báo lỗi.
-
-// 5. Thay đổi thuộc tính input (Ẩn/Hiện pass)
-// inputPass.type = "text"; // Hiện pass
-// inputPass.type = "password"; // Ẩn pass
-
-// =================================================
-// PHẦN 7: XỬ LÝ SỰ KIỆN (EVENTS)
-// =================================================
-
-// Cú pháp: element.addEventListener("tên_sự_kiện", hàm_xử_lý);
-
-// 1. Sự kiện 'submit' (Gửi form)
-const form = document.getElementById("formSignup");
-if (form) {
-    form.addEventListener("submit", function (event) {
-        event.preventDefault(); // QUAN TRỌNG: Chặn tải lại trang để JS xử lý
-        // Code xử lý đăng ký ở đây...
-    });
+if (eye && loginPasswordInput) {
+  eye.addEventListener("click", () => {
+    if (loginPasswordInput.type === "password") {
+      loginPasswordInput.type = "text"; // hiện mật khẩu
+    } else {
+      loginPasswordInput.type = "password"; // ẩn mật khẩu
+    }
+  });
 }
 
-// 2. Sự kiện 'input' (Khi người dùng gõ phím)
-// Dùng để xóa thông báo lỗi ngay khi người dùng bắt đầu sửa lại.
 
-// 3. Sự kiện 'click' (Khi click chuột) - Dùng cho nút mắt ẩn/hiện pass.
+// 11. CLASSLIST (THÊM / XÓA CLASS CSS)
+// ------------------------------
 
-// =================================================
-// PHẦN 8: LƯU TRỮ & TIỆN ÍCH TRÌNH DUYỆT
-// =================================================
+let someElement = document.getElementById("email");
 
-// 1. LocalStorage & JSON
-// LocalStorage chỉ lưu chuỗi, nên phải chuyển đổi Object <-> String.
-// - Lưu vào: JSON.stringify(object)
-// - Lấy ra: JSON.parse(string)
-function saveToLocal() {
-    localStorage.setItem("users", JSON.stringify(listUsers));
+// Thêm class:
+someElement.parentElement.classList.add("incorrect");
+
+// Xóa class:
+someElement.parentElement.classList.remove("incorrect");
+
+
+// 12. MẢNG LỖI (ERRORS ARRAY)
+// ------------------------------
+
+// Khởi tạo mảng lỗi:
+let errors = [];
+
+// Thêm lỗi:
+errors.push("Please enter your email.");
+errors.push("Password must be at least 8 characters.");
+
+// Hiển thị lỗi:
+let errorDiv = document.getElementById("error");
+errorDiv.innerHTML = errors.join(" ");
+
+
+// 13. RETURN ĐỂ DỪNG HÀM
+// ------------------------------
+
+function validatePassword(pass) {
+  if (!pass) {
+    console.log("Empty password");
+    return; // dừng hàm ở đây
+  }
+  console.log("Password ok");
 }
 
-// 2. Chuyển hướng trang (Redirect)
-// window.location.href = "./index.html";
 
-// 3. Reset Form (Xóa trắng các ô đã nhập)
-// formLogin.reset();
+// 14. FOR EACH TRÊN MẢNG / NODELIST
+// ------------------------------
+
+// forEach với mảng:
+arr.forEach((item) => {
+  console.log(item);
+});
+
+// forEach với NodeList (querySelectorAll trả về):
+allInputs.forEach((input) => {
+  input.addEventListener("input", () => {
+    // xử lý gì đó
+  });
+});
+
+
+// 15. CHUYỂN TRANG (REDIRECT)
+// ------------------------------
+
+window.location.href = "./index.html"; // chuyển sang trang index
+
+
+// 16. TEMPLATE STRING (CHÈN HTML, SVG...)
+// ------------------------------
+
+// Gán HTML vào phần tử:
+let box = document.getElementById("someBox");
+box.innerHTML = `<p>Hello <strong>Ngoc</strong></p>`;
+
+
+// 17. TRIM() CHO STRING (XÓA KHOẢNG TRẮNG ĐẦU / CUỐI)
+// ------------------------------
+
+let rawName = "   Ngoc Le   ";
+let cleanName = rawName.trim(); // "Ngoc Le"
+
+
+// 18. SO SÁNH CHUỖI
+// ------------------------------
+
+let pass1 = "12345678";
+let pass2 = "12345678";
+
+if (pass1 === pass2) {
+  console.log("Passwords match");
+} else {
+  console.log("Passwords do not match");
+}

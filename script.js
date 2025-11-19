@@ -1,237 +1,217 @@
-// =====================================
-// GHI CHÚ TỔNG HỢP KIẾN THỨC JAVASCRIPT
-// LẤY TỪ PROJECT ĐĂNG KÝ / ĐĂNG NHẬP
-// =====================================
+// Khởi tạo dữ liệu & hàm dùng chung
 
+// Lấy users từ LocalStorage (nếu chưa có thì là mảng rỗng)
+let users = localStorage.getItem("users")
+  ? JSON.parse(localStorage.getItem("users"))
+  : [];
 
-// 1. LOCALSTORAGE
-// ------------------------------
+let errors = []; // Mảng lưu thông báo lỗi
 
-// Lấy dữ liệu từ localStorage:
-let usersFromStorage = localStorage.getItem("users");
-
-// Nếu có dữ liệu thì parse JSON -> mảng JS, nếu không thì []:
-let users =
-  localStorage.getItem("users") 
-    ? JSON.parse(localStorage.getItem("users")) 
-    : [];
-
-// Lưu dữ liệu xuống localStorage (mảng -> JSON):
-localStorage.setItem("users", JSON.stringify(users));
-
-
-// 2. MẢNG (ARRAY) CƠ BẢN
-// ------------------------------
-
-// Khởi tạo mảng rỗng:
-let arr = [];
-
-// Thêm phần tử vào mảng:
-arr.push("Ngoc");
-
-// Tìm một phần tử trong mảng (trả về object đầu tiên thỏa điều kiện):
-let user = users.find((u) => u.email === "test@example.com");
-
-
-// 3. OBJECT CƠ BẢN
-// ------------------------------
-
-// Tạo 1 object user:
-let newUser = {
-  id: 1,
-  firstname: "Ngoc",
-  email: "test@example.com",
-  password: "12345678",
-};
-
-// Truy cập thuộc tính:
-console.log(newUser.email); // "test@example.com"
-
-
-// 4. HÀM (FUNCTION)
-// ------------------------------
-
-// Khai báo hàm:
-function sayHello(name) {
-  console.log("Hello " + name);
+// Lưu users xuống LocalStorage
+function saveUsers() {
+  localStorage.setItem("users", JSON.stringify(users));
 }
 
-// Gọi hàm:
-sayHello("Ngoc");
-
-// Hàm trả về giá trị:
+// Tạo ID theo thời gian thực
 function generateId() {
-  return new Date().getTime(); // số mili giây hiện tại
-}
-let id = generateId();
-
-
-// 5. IF / ELSE IF / ELSE
-// ------------------------------
-
-let password = "12345678";
-
-if (!password) {
-  console.log("Password is empty");
-} else if (password.length < 8) {
-  console.log("Password too short");
-} else {
-  console.log("Password OK");
+  return new Date().getTime();
 }
 
+// Xử lý SIGNUP (Đăng ký)
+// =========================
 
-// 6. TOÁN TỬ 3 NGÔI (TERNARY OPERATOR)
-// ------------------------------
+function handleFormSignup(event) {
+  event.preventDefault(); // Không reload trang
 
-// Cú pháp: điều_kiện ? giá_trị_đúng : giá_trị_sai;
-let isLoggedIn = true;
-let message = isLoggedIn ? "Welcome back" : "Please login";
+  // Lấy value từ các ô input
+  const firstname = document.getElementById("firstname").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const repeatPassword = document.getElementById("repeatPassword").value;
 
-
-// 7. DATE & TIME
-// ------------------------------
-
-// Lấy thời gian hiện tại (mili giây):
-let timestamp = new Date().getTime();
-
-
-// 8. DOM CƠ BẢN (LÀM VIỆC VỚI HTML)
-// ------------------------------
-
-// Lấy phần tử theo id:
-let firstnameInput = document.getElementById("firstname");
-
-// Lấy nhiều phần tử (NodeList):
-let allInputs = document.querySelectorAll("input");
-
-// Lấy phần tử theo class hoặc selector:
-let errorBox = document.querySelector("#error");
-
-
-// 9. LẤY GIÁ TRỊ INPUT
-// ------------------------------
-
-let emailInput = document.getElementById("email");
-let emailValue = emailInput.value; // giá trị người dùng nhập
-
-
-// 10. EVENT LISTENER (BẮT SỰ KIỆN)
-// ------------------------------
-
-// Bắt sự kiện submit form:
-let formSignup = document.getElementById("form");
-formSignup.addEventListener("submit", function (event) {
-  event.preventDefault(); // chặn reload trang
-  console.log("Form submit");
-});
-
-// Bắt sự kiện input (khi gõ vào ô input):
-allInputs.forEach((input) => {
-  input.addEventListener("input", () => {
-    console.log("User is typing");
+  // Reset lỗi
+  errors = [];
+  document.querySelectorAll(".incorrect").forEach((e) => {
+    e.classList.remove("incorrect");
   });
-});
+  document.getElementById("error").innerHTML = "";
 
-// Bắt sự kiện click (ví dụ icon con mắt show/hide password):
-let eye = document.getElementById("eye");
-let loginPasswordInput = document.getElementById("login_password");
+  // --- Validate ---
+  if (!firstname) {
+    errors.push("Please enter your name. ");
+    document
+      .getElementById("firstname")
+      .parentElement.classList.add("incorrect");
+  }
+
+  if (!email) {
+    errors.push("Please enter your email. ");
+    document.getElementById("email").parentElement.classList.add("incorrect");
+  }
+
+  if (!password) {
+    errors.push("Please enter your password. ");
+    document
+      .getElementById("password")
+      .parentElement.classList.add("incorrect");
+  } else if (password.length < 8) {
+    errors.push("Password must be at least 8 characters. ");
+    document
+      .getElementById("password")
+      .parentElement.classList.add("incorrect");
+  }
+
+  if (!repeatPassword) {
+    errors.push("Please repeat your password. ");
+    document
+      .getElementById("repeatPassword")
+      .parentElement.classList.add("incorrect");
+  } else if (repeatPassword !== password) {
+    errors.push("Passwords do not match. ");
+    document
+      .getElementById("repeatPassword")
+      .parentElement.classList.add("incorrect");
+  }
+
+  // Nếu có lỗi → hiển thị + dừng
+  if (errors.length > 0) {
+    document.getElementById("error").innerHTML = errors.join(" ");
+    return;
+  }
+
+  // Kiểm tra email đã tồn tại chưa
+  const exists = users.find((u) => u.email === email);
+  if (exists) {
+    document.getElementById("error").innerHTML = "Email already exists.";
+    document.getElementById("email").parentElement.classList.add("incorrect");
+    return;
+  }
+
+  // Tạo user mới
+  const newUser = {
+    id: generateId(),
+    firstname: firstname,
+    email: email,
+    password: password,
+  };
+
+  // Lưu user
+  users.push(newUser);
+  saveUsers();
+
+  alert("Registration successful!");
+  window.location.href = "./login.html";
+}
+
+// Xử lý LOGIN (Đăng nhập)
+
+function handleFormLogin(event) {
+  event.preventDefault();
+
+  const login_email = document.getElementById("login_email").value.trim();
+  const login_password_value = document
+    .getElementById("login_password")
+    .value.trim();
+
+  // Reset lỗi
+  errors = [];
+  document.querySelectorAll(".incorrect").forEach((e) => {
+    e.classList.remove("incorrect");
+  });
+  document.getElementById("error").innerHTML = "";
+
+  // Validate
+  if (!login_email) {
+    errors.push("Please enter your email. ");
+    document
+      .getElementById("login_email")
+      .parentElement.classList.add("incorrect");
+  }
+
+  if (!login_password_value) {
+    errors.push("Please enter your password. ");
+    document
+      .getElementById("login_password")
+      .parentElement.classList.add("incorrect");
+  }
+
+  if (errors.length > 0) {
+    document.getElementById("error").innerHTML = errors.join(" ");
+    return;
+  }
+
+  // Tìm user phù hợp
+  const user = users.find(
+    (u) => u.email === login_email && u.password === login_password_value
+  );
+
+  if (user) {
+    alert("Login successful!");
+
+
+    //  Lưu trạng thái đăng nhập
+    // localStorage.setItem("currentUser", JSON.stringify(user));
+
+    const formLogin = document.getElementById("formLogin");
+    if (formLogin) formLogin.reset();
+
+    // Chuyển hướng sang trang chính
+    window.location.href = "./index.html";
+  } else {
+    document.getElementById("error").innerHTML =
+      "Email or Password is incorrect.";
+  }
+}
+
+// Xử lý show/hide password 
+
+const loginPasswordInput = document.getElementById("login_password");
+const eye = document.getElementById("eye");
 
 if (eye && loginPasswordInput) {
   eye.addEventListener("click", () => {
     if (loginPasswordInput.type === "password") {
-      loginPasswordInput.type = "text"; // hiện mật khẩu
+      loginPasswordInput.type = "text";
+      eye.innerHTML = `<svg width="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M232.7 69.9L224 96L128 96C110.3 96 96 110.3 96 128C96 145.7 110.3 160 128 160L512 160C529.7 160 544 145.7 544 128C544 110.3 529.7 96 512 96L416 96L407.3 69.9C402.9 56.8 390.7 48 376.9 48L263.1 48C249.3 48 237.1 56.8 232.7 69.9zM512 208L128 208L149.1 531.1C150.7 556.4 171.7 576 197 576L443 576C468.3 576 489.3 556.4 490.9 531.1L512 208z"/></svg>`;
     } else {
-      loginPasswordInput.type = "password"; // ẩn mật khẩu
+      loginPasswordInput.type = "password";
+      eye.innerHTML = `<svg
+                          width="24"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 640 640"
+                        >
+                          <path
+                            d="M73 39.1C63.6 29.7 48.4 29.7 39.1 39.1C29.8 48.5 29.7 63.7 39 73.1L567 601.1C576.4 610.5 591.6 610.5 600.9 601.1C610.2 591.7 610.3 576.5 600.9 567.2L504.5 470.8C507.2 468.4 509.9 466 512.5 463.6C559.3 420.1 590.6 368.2 605.5 332.5C608.8 324.6 608.8 315.8 605.5 307.9C590.6 272.2 559.3 220.2 512.5 176.8C465.4 133.1 400.7 96.2 319.9 96.2C263.1 96.2 214.3 114.4 173.9 140.4L73 39.1zM236.5 202.7C260 185.9 288.9 176 320 176C399.5 176 464 240.5 464 320C464 351.1 454.1 379.9 437.3 403.5L402.6 368.8C415.3 347.4 419.6 321.1 412.7 295.1C399 243.9 346.3 213.5 295.1 227.2C286.5 229.5 278.4 232.9 271.1 237.2L236.4 202.5zM357.3 459.1C345.4 462.3 332.9 464 320 464C240.5 464 176 399.5 176 320C176 307.1 177.7 294.6 180.9 282.7L101.4 203.2C68.8 240 46.4 279 34.5 307.7C31.2 315.6 31.2 324.4 34.5 332.3C49.4 368 80.7 420 127.5 463.4C174.6 507.1 239.3 544 320.1 544C357.4 544 391.3 536.1 421.6 523.4L357.4 459.2z"
+                          />
+                        </svg>`;
     }
   });
 }
 
 
-// 11. CLASSLIST (THÊM / XÓA CLASS CSS)
-// ------------------------------
 
-let someElement = document.getElementById("email");
+// Lắng nghe sự kiện input
 
-// Thêm class:
-someElement.parentElement.classList.add("incorrect");
-
-// Xóa class:
-someElement.parentElement.classList.remove("incorrect");
-
-
-// 12. MẢNG LỖI (ERRORS ARRAY)
-// ------------------------------
-
-// Khởi tạo mảng lỗi:
-let errors = [];
-
-// Thêm lỗi:
-errors.push("Please enter your email.");
-errors.push("Password must be at least 8 characters.");
-
-// Hiển thị lỗi:
-let errorDiv = document.getElementById("error");
-errorDiv.innerHTML = errors.join(" ");
-
-
-// 13. RETURN ĐỂ DỪNG HÀM
-// ------------------------------
-
-function validatePassword(pass) {
-  if (!pass) {
-    console.log("Empty password");
-    return; // dừng hàm ở đây
-  }
-  console.log("Password ok");
-}
-
-
-// 14. FOR EACH TRÊN MẢNG / NODELIST
-// ------------------------------
-
-// forEach với mảng:
-arr.forEach((item) => {
-  console.log(item);
-});
-
-// forEach với NodeList (querySelectorAll trả về):
-allInputs.forEach((input) => {
+const inputs = document.querySelectorAll("input");
+inputs.forEach((input) => {
   input.addEventListener("input", () => {
-    // xử lý gì đó
+    input.parentElement.classList.remove("incorrect");
+    const errorBox = document.getElementById("error");
+    if (errorBox) errorBox.innerHTML = "";
   });
 });
 
 
-// 15. CHUYỂN TRANG (REDIRECT)
-// ------------------------------
 
-window.location.href = "./index.html"; // chuyển sang trang index
+// Gán event submit cho form 
 
+const formSignup = document.getElementById("form"); 
+const formLogin = document.getElementById("formLogin"); 
 
-// 16. TEMPLATE STRING (CHÈN HTML, SVG...)
-// ------------------------------
+if (formSignup) {
+  formSignup.addEventListener("submit", handleFormSignup);
+}g
 
-// Gán HTML vào phần tử:
-let box = document.getElementById("someBox");
-box.innerHTML = `<p>Hello <strong>Ngoc</strong></p>`;
-
-
-// 17. TRIM() CHO STRING (XÓA KHOẢNG TRẮNG ĐẦU / CUỐI)
-// ------------------------------
-
-let rawName = "   Ngoc Le   ";
-let cleanName = rawName.trim(); // "Ngoc Le"
-
-
-// 18. SO SÁNH CHUỖI
-// ------------------------------
-
-let pass1 = "12345678";
-let pass2 = "12345678";
-
-if (pass1 === pass2) {
-  console.log("Passwords match");
-} else {
-  console.log("Passwords do not match");
+if (formLogin) {
+  formLogin.addEventListener("submit", handleFormLogin);
 }
-ình
